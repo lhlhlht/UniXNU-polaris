@@ -15,10 +15,7 @@
 +	 * panel instead, so boot messages (including the "vm_compressor_mode" line)
 +	 * become readable without a serial port.
 +	 */
-+	{
-+		extern void initialize_screen(void *p, int op);
-+		initialize_screen(NULL, kPETextScreen);
-+	}
++	initialize_screen(NULL, kPETextScreen);
 +#endif
  
  #if defined(CONFIG_VC_PROGRESS_METER_SUPPORT)
