@@ -71,9 +71,11 @@ class AdtTests(unittest.TestCase):
     def test_default_six_gib_bank_and_single_cpu(self):
         tree = self.tree()
         self.assertEqual(struct.unpack('<Q', tree['/chosen']['dram-base'])[0], 0x100000000)
-        self.assertEqual(struct.unpack('<Q', tree['/chosen']['dram-size'])[0], 0x7cc00000)
+        self.assertEqual(struct.unpack('<Q', tree['/chosen']['dram-size'])[0], 0xfcc00000)
         self.assertEqual(struct.unpack('<2Q', tree['/chosen']['darwinboot-memory-range']),
-                         (0x100000000, 0x7cc00000))
+                         (0x100000000, 0xfcc00000))
+        self.assertEqual(struct.unpack('<Q', tree['/chosen']['darwinboot-memory-size'])[0],
+                         0xf0000000)
         self.assertIn('/cpus/cpu0', tree)
         self.assertNotIn('/cpus/cpu1', tree)
         self.assertEqual(tree['/psci']['method'], b'smc\0')
@@ -100,7 +102,7 @@ class AdtTests(unittest.TestCase):
 
     def test_eight_gib_bank_option(self):
         tree = self.tree(dram_size=polaris.DRAM_SIZE_8)
-        self.assertEqual(struct.unpack('<Q', tree['/chosen']['dram-size'])[0], 0xfcc00000)
+        self.assertEqual(struct.unpack('<Q', tree['/chosen']['dram-size'])[0], 0x17cc00000)
 
     def test_cpu_prefix_keeps_silver_gold_boundary_at_core_four(self):
         tree = self.tree(cpu_count=8)

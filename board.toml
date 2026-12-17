@@ -36,15 +36,15 @@ volume = "POLARISESP"
 size_mib = 96
 loader = "firmware"
 title = "polaris: UniXNU platform bring-up"
-# Default describes the 6 GiB variant upper bank, safe on both installed sizes;
-# the 8 GiB value 0xfcc00000 is selected with an explicit board override.
-dram_size = "0x7cc00000"
+# Default describes the 6 GiB variant upper bank (0xfcc00000 usable above
+# 4 GiB); the 8 GiB variant uses 0x17cc00000 with an explicit board override.
+dram_size = "0xfcc00000"
 panic_screen = false
 kernel_args = ["-v", "serial=0", "debug=0x14e", "kt_fixed_zones=120", "cpus=1", "armcpu-self-ipi=1"]
 
 [payload.adt]
 tool = "scripts/make-polaris-adt.py"
-owned_memory_size = "0x40000000"
+owned_memory_size = "0xf0000000"
 cpu_regs = "0"
 psci_method = "smc"
 

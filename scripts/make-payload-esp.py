@@ -43,7 +43,8 @@ def main():
     parser.add_argument('--ram', type=int, choices=(6, 8), default=6)
     parser.add_argument('--cpus', type=int, default=1,
                         help='CPUs described by the ADT and requested by the command line (1..8)')
-    parser.add_argument('--owned-memory-size', type=lambda v: int(v, 0), default=0x40000000)
+    parser.add_argument('--owned-memory-size', type=lambda v: int(v, 0), default=0xF0000000,
+                        help='DarwinBoot memory window in bytes (must fit the upper-bank conventional run)')
     parser.add_argument('--data-ramdisk', type=Path, default=None,
                         help='Data seed (raw APFS image) delivered as Payloads/scratch-data.img; '
                              'adds the initrd key and the ADT RAMDisk placeholder')

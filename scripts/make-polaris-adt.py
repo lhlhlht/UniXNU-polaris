@@ -14,12 +14,18 @@ import os
 import struct
 import zlib
 
-# Upper DDR bank above every Qualcomm XPU carve-out. polaris ships 6 or 8 GiB;
-# 6 GiB ends at 0x1_80000000 and leaves 0x7cc00000 after the top reservation,
-# which is safe on both variants. --ram 8 selects the full 8 GiB bank.
+# Upper DDR bank above every Qualcomm XPU carve-out. Physical RAM starts at
+# 0x80000000 (2 GiB low bank) and the upper bank starts at 4 GiB, so a 6 GiB
+# phone has 4 GiB in the upper bank; after the 52 MiB top reservation that is
+# 0xfcc00000 usable (matches the live FDT and the UEFI conventional run
+# 0xd0000000..0x1fae00000 measured on the MIX 2S). 8 GiB adds 2 GiB to the
+# upper bank: 0x17cc00000. --ram 6/8 selects the recorded variant.
 DRAM_BASE = 0x100000000
-DRAM_SIZE_6 = 0x7CC00000
-DRAM_SIZE_8 = 0xFCC00000
+DRAM_SIZE_6 = 0xFCC00000
+DRAM_SIZE_8 = 0x17CC00000
+# DarwinBoot window inside the upper bank. The firmware's conventional run
+# above 4 GiB is 0xfae00000 bytes (ends at 0x1fae00000); leave headroom.
+DEFAULT_OWNED_MEMORY = 0xF0000000
 ARMIO_BASE = 0x01000000
 # SDM845 UFSHCI address from the polaris ABL shim and the public SDM845 DT.
 UFS_HC_BASE = 0x01D84000
@@ -178,7 +184,7 @@ def memory_map_placeholders(trust_cache, ramdisk):
     return entries
 
 
-def build(*, cpu_count=1, dram_size=DRAM_SIZE_6, owned_memory_size=0x40000000,
+def build(*, cpu_count=1, dram_size=DRAM_SIZE_6, owned_memory_size=DEFAULT_OWNED_MEMORY,
           seed=None, ipad_identity=False, trust_cache=False, ramdisk=False):
     if cpu_count not in range(1, 9):
         raise ValueError('cpu count must be 1..8')
@@ -314,7 +320,7 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--ram', type=int, choices=(6, 8), default=6,
                         help='installed polaris RAM in GiB (default 6, safe on both variants)')
-    parser.add_argument('--owned-memory-size', type=lambda value: int(value, 0), default=0x40000000)
+    parser.add_argument('--owned-memory-size', type=lambda value: int(value, 0), default=DEFAULT_OWNED_MEMORY)
     parser.add_argument('--cpu-regs', default='0',
                         help='Initial prefix of polaris affinities: 0,0x100,...,0x700')
     parser.add_argument('--psci-method', choices=['smc'], default='smc')
