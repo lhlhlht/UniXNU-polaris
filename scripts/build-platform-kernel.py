@@ -90,9 +90,14 @@ def main():
     revision = subprocess.check_output(['git', '-C', base, 'rev-parse', 'HEAD'], text=True).strip()
     if revision != pins['UniXNU']['commit']:
         parser.error('the base checkout does not match upstream.json')
-    # These are the only common submodules this source-kernel milestone uses.
+    # Common submodules this source-kernel milestone uses. NativeMobileDisplay,
+    # NativeAES and NativeRamBlock are selected by the iPadOS bring-up defconfig;
+    # leaving them uninitialised makes the archive pass fail with a missing
+    # driver source.
     subprocess.run(['git', '-C', base, 'submodule', 'update', '--init', '--depth', '1',
-                    'drivers/ArmDTPlatform', 'drivers/NativeUfs', 'kits/NativePrelink'], check=True)
+                    'drivers/ArmDTPlatform', 'drivers/NativeUfs', 'kits/NativePrelink',
+                    'drivers/NativeMobileDisplay', 'drivers/NativeAES',
+                    'drivers/NativeRamBlock'], check=True)
     sys.path.insert(0, str(base / 'scripts'))
     from unixnu import cli, feeds, kernel, tree
     from unixnu.config import Context, parse_config
