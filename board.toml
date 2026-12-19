@@ -22,6 +22,9 @@ archives = [
   # not built: it subclasses IOMobileFramebufferLegacy, whose header is not in
   # the open XNU tree.
   "build-arm-driver.py NativeMobileDisplay",
+  # NativeAES subclass: build the driver archive first so build/native-aes/
+  # exists before build-native-aes-bindings.py writes original-bindings.o there.
+  "build-arm-driver.py NativeAES",
   # NativeAES binds the source AES subclass to the measured original methods.
   # NativeRamBlock requires it (build-xnu-4k-baseline.sh:176-181), and the Data
   # volume mount requires NativeRamBlock: APFS refuses /dev/md0 with ENOENT, as
